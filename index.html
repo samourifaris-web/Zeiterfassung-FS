@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1729">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zeiterfassung">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Zeiterfassung – Kanzlei</title>
+<style>
+  :root{
+    --bg:#0f1729;--bg2:#161f38;--panel:#1b2540;--panel2:#212d4d;
+    --line:#2c3a5e;--line2:#3a4a70;
+    --txt:#e8edf7;--txt2:#9fb0d0;--txt3:#6b7ba0;
+    --accent:#5b8def;--accent2:#7aa5f5;--accent-soft:rgba(91,141,239,.15);
+    --green:#3ecf8e;--green-soft:rgba(62,207,142,.15);
+    --amber:#f5b455;--amber-soft:rgba(245,180,85,.15);
+    --red:#f06a6a;--red-soft:rgba(240,106,106,.15);
+    --purple:#a98bf0;--teal:#48c9c9;
+    --radius:16px;--radius-sm:10px;
+    --shadow:0 10px 40px rgba(0,0,0,.35);
+    --shadow-sm:0 2px 12px rgba(0,0,0,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(91,141,239,.12), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(169,139,240,.10), transparent 55%),
+      var(--bg);
+    color:var(--txt);line-height:1.5;min-height:100%;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .app{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+  /* Header */
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:22px 0 18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--purple));
+    box-shadow:0 6px 20px rgba(91,141,239,.4);flex-shrink:0}
+  .logo svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2}
+  .brand h1{font-size:18px;font-weight:650;letter-spacing:-.2px}
+  .brand p{font-size:12px;color:var(--txt3);margin-top:1px}
+  .userbox{display:flex;align-items:center;gap:8px;background:var(--panel);
+    border:1px solid var(--line);padding:7px 8px 7px 14px;border-radius:30px;box-shadow:var(--shadow-sm)}
+  .userbox label{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px}
+  .userbox input{background:transparent;border:none;color:var(--txt);font-size:14px;width:130px;outline:none}
+  .userbox .avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--teal),var(--green));color:#0f1729;font-weight:700;font-size:13px}
+
+  /* Install pill */
+  #installBar{display:none;align-items:center;gap:12px;background:linear-gradient(135deg,var(--accent-soft),transparent);
+    border:1px solid var(--accent);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:13px}
+  #installBar .btn{margin-left:auto}
+
+  /* Reminder */
+  #reminder{display:none;align-items:center;gap:12px;background:var(--amber-soft);
+    border:1px solid var(--amber);border-radius:var(--radius-sm);padding:11px 15px;margin-bottom:16px;
+    font-size:13px;color:var(--amber);flex-wrap:wrap}
+  #reminder .sp{margin-left:auto;display:flex;gap:8px}
+
+  /* Tabs */
+  nav.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);
+    padding:5px;border-radius:14px;margin-bottom:22px;overflow-x:auto;box-shadow:var(--shadow-sm)}
+  nav.tabs button{flex:1;min-width:max-content;background:none;border:none;color:var(--txt2);
+    font-size:13.5px;font-weight:560;padding:10px 16px;border-radius:10px;cursor:pointer;
+    white-space:nowrap;transition:all .18s;display:flex;align-items:center;gap:7px;justify-content:center}
+  nav.tabs button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+  nav.tabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;box-shadow:0 4px 14px rgba(91,141,239,.4)}
+
+  .view{display:none;animation:fade .35s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* Cards */
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);margin-bottom:18px}
+  .card h2{font-size:14px;font-weight:600;color:var(--txt2);text-transform:uppercase;
+    letter-spacing:1px;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+  .card h2 svg{width:17px;height:17px;stroke:var(--accent);fill:none;stroke-width:2}
+
+  .grid{display:grid;gap:18px}
+  .grid.c2{grid-template-columns:1fr 1fr}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .grid.c4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:860px){.grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr}}
+
+  /* Timer */
+  .timer-card{text-align:center;background:
+      radial-gradient(600px 300px at 50% -40%, rgba(91,141,239,.18), transparent 70%),
+      linear-gradient(180deg,var(--panel),var(--bg2))}
+  .timer-display{font-size:58px;font-weight:300;letter-spacing:2px;font-variant-numeric:tabular-nums;
+    margin:6px 0 4px;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;
+    background-clip:text;-webkit-text-fill-color:transparent}
+  .timer-sub{color:var(--txt3);font-size:13px;margin-bottom:18px}
+  .timer-input{width:100%;max-width:440px;margin:0 auto 16px;background:var(--bg2);border:1px solid var(--line2);
+    border-radius:12px;padding:12px 16px;color:var(--txt);font-size:15px;text-align:center;outline:none}
+  .timer-input:focus{border-color:var(--accent)}
+  .timer-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .tbtn{width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;
+    transition:transform .15s,box-shadow .15s}
+  .tbtn:active{transform:scale(.92)}
+  .tbtn svg{width:24px;height:24px;fill:#fff}
+  .tbtn.start{background:linear-gradient(135deg,var(--green),#2fae76);box-shadow:0 6px 20px rgba(62,207,142,.45)}
+  .tbtn.stop{background:linear-gradient(135deg,var(--red),#d94f4f);box-shadow:0 6px 20px rgba(240,106,106,.45)}
+  .tbtn.ghost{background:var(--panel2);border:1px solid var(--line2);width:60px;height:60px}
+  .tbtn.ghost svg{fill:var(--txt2);width:20px;height:20px}
+
+  /* Form */
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;
+    color:var(--txt3);margin-bottom:6px;font-weight:600}
+  input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;
+    padding:11px 13px;color:var(--txt);font-size:14px;font-family:inherit;outline:none;transition:border .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  input[type=date],input[type=time]{color-scheme:dark}
+  select option{background:var(--panel)}
+  .form-row{display:grid;gap:14px;grid-template-columns:1.1fr .8fr .8fr 2fr auto;align-items:end}
+  @media(max-width:860px){.form-row{grid-template-columns:1fr 1fr}.form-row .full{grid-column:1/-1}}
+
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;
+    padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:transform .12s,box-shadow .15s;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(91,141,239,.35)}
+  .btn:active{transform:translateY(1px)}
+  .btn.green{background:linear-gradient(135deg,var(--green),#2fae76);box-shadow:0 4px 14px rgba(62,207,142,.35)}
+  .btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--accent)}
+  .btn.danger{background:var(--red-soft);color:var(--red);border:1px solid var(--red);box-shadow:none}
+  .btn.sm{padding:8px 14px;font-size:13px}
+
+  .msg{font-size:12.5px;margin-top:10px;min-height:16px;font-weight:500}
+  .msg.err{color:var(--red)}.msg.ok{color:var(--green)}.msg.warn{color:var(--amber)}
+
+  /* Stat tiles */
+  .tile{background:linear-gradient(160deg,var(--panel2),var(--bg2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+  .tile::after{content:"";position:absolute;right:-20px;top:-20px;width:90px;height:90px;border-radius:50%;
+    background:var(--accent-soft);filter:blur(8px)}
+  .tile .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px;position:relative;z-index:1}
+  .tile .ic svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2}
+  .tile .v{font-size:27px;font-weight:700;letter-spacing:-.5px;position:relative;z-index:1}
+  .tile .l{font-size:12px;color:var(--txt3);margin-top:2px;position:relative;z-index:1}
+  .tile .delta{font-size:12px;font-weight:600;margin-top:6px;position:relative;z-index:1}
+  .ic.blue{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .ic.green{background:linear-gradient(135deg,var(--green),#2fae76)}
+  .ic.amber{background:linear-gradient(135deg,var(--amber),#e09a3a)}
+  .ic.purple{background:linear-gradient(135deg,var(--purple),#8a6be0)}
+  .ic.red{background:linear-gradient(135deg,var(--red),#d94f4f)}
+  .ic.teal{background:linear-gradient(135deg,var(--teal),#2fa8a8)}
+
+  /* Progress ring + bars */
+  .ringwrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .ring{position:relative;width:130px;height:130px;flex-shrink:0}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .ring .pct b{font-size:26px;font-weight:700;display:block}
+  .ring .pct span{font-size:11px;color:var(--txt3)}
+  .ringinfo{flex:1;min-width:180px}
+  .ringinfo .line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .ringinfo .line:last-child{border:none}
+  .ringinfo .line span{color:var(--txt3)}
+  .ringinfo .line b{font-variant-numeric:tabular-nums}
+
+  /* Weekly bar chart */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+  .chart .bar{width:100%;max-width:38px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--accent),var(--accent2));
+    min-height:4px;transition:height .5s cubic-bezier(.2,.8,.2,1);position:relative}
+  .chart .bar.today{background:linear-gradient(180deg,var(--green),#2fae76)}
+  .chart .bar:hover::after{content:attr(data-v);position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+    background:var(--bg);border:1px solid var(--line2);padding:2px 7px;border-radius:6px;font-size:11px;white-space:nowrap}
+  .chart .lbl{font-size:11px;color:var(--txt3)}
+
+  /* Category breakdown */
+  .catrow{display:flex;align-items:center;gap:12px;padding:9px 0}
+  .catrow .dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+  .catrow .nm{font-size:13.5px;flex:1}
+  .catrow .track{flex:2;height:7px;background:var(--bg2);border-radius:4px;overflow:hidden}
+  .catrow .fill{height:100%;border-radius:4px}
+  .catrow .vv{font-size:12.5px;color:var(--txt2);font-variant-numeric:tabular-nums;min-width:54px;text-align:right}
+
+  /* Table */
+  .tablewrap{overflow-x:auto;margin:0 -4px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;padding:11px 12px;color:var(--txt3);font-size:11px;text-transform:uppercase;
+    letter-spacing:.7px;font-weight:600;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .15s}
+  tbody tr:hover td{background:var(--panel2)}
+  .dur-badge{display:inline-block;background:var(--green-soft);color:var(--green);padding:3px 10px;
+    border-radius:20px;font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .cat-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+  .stamp{font-size:11px;color:var(--txt3)}
+  .act{background:none;border:none;cursor:pointer;padding:5px;border-radius:7px;transition:background .15s}
+  .act:hover{background:var(--panel2)}
+  .act svg{width:16px;height:16px;stroke:var(--txt2);fill:none;stroke-width:2}
+  .act.del:hover svg{stroke:var(--red)}
+  .act.edit:hover svg{stroke:var(--accent)}
+  .pill{display:inline-block;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:600}
+  .pill.u{background:var(--accent-soft);color:var(--accent2)}
+  .pill.k{background:var(--red-soft);color:var(--red)}
+
+  .empty{text-align:center;padding:36px 20px;color:var(--txt3);font-size:13.5px}
+  .empty svg{width:42px;height:42px;stroke:var(--line2);fill:none;stroke-width:1.5;margin-bottom:10px}
+
+  .filterbar{display:grid;gap:12px;grid-template-columns:1fr 1fr 2fr auto;align-items:end;margin-bottom:18px}
+  @media(max-width:760px){.filterbar{grid-template-columns:1fr 1fr}.filterbar .full{grid-column:1/-1}}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+  .info{background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius-sm);
+    padding:14px 16px;font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:16px}
+  .info b{color:var(--txt)}
+  hr{border:none;border-top:1px solid var(--line);margin:18px 0}
+
+  @media print{
+    body{background:#fff;color:#000}
+    header .userbox,nav.tabs,#installBar,#reminder,.timer-card,.act,.btn,.filterbar,.toolbar,.info{display:none!important}
+    .card{box-shadow:none;border:1px solid #ccc;background:#fff}
+    .view{display:block!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div><h1>Zeiterfassung</h1><p>Kanzlei · 40 Std./Woche · 30 Urlaubstage</p></div>
+    </div>
+    <div class="userbox">
+      <div class="avatar" id="avatar">–</div>
+      <div><label>Mitarbeiter/in</label><br>
+        <input type="text" id="me" maxlength="60" placeholder="Name eingeben…" oninput="setMe()"></div>
+    </div>
+  </header>
+
+  <div id="installBar">
+    <span><b>Als App installieren</b> – auf dem Gerät verankern, offline nutzbar.</span>
+    <button class="btn sm" id="installBtn">Installieren</button>
+  </div>
+
+  <div id="reminder">
+    <span id="reminderText"></span>
+    <span class="sp">
+      <button class="btn sm green" onclick="go('sync');exportJSON()">Jetzt sichern</button>
+      <button class="btn sm ghost" onclick="dismissReminder()">Später</button>
+    </span>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="active" data-v="dashboard" onclick="go('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</button>
+    <button data-v="erfassen" onclick="go('erfassen')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Erfassen</button>
+    <button data-v="journal" onclick="go('journal')">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal</button>
+    <button data-v="abwesenheit" onclick="go('abwesenheit')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Urlaub &amp; Krankheit</button>
+    <button data-v="sync" onclick="go('sync')">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-9 9M3 12a9 9 0 0 1 9-9"/><path d="M3 4v5h5M21 20v-5h-5"/></svg>Daten</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="v-dashboard">
+    <div class="grid c4" id="tiles"></div>
+    <div class="grid c2">
+      <div class="card">
+        <h2><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>Wochenziel</h2>
+        <div class="ringwrap">
+          <div class="ring" id="ring"></div>
+          <div class="ringinfo" id="ringinfo"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 4-5"/></svg>Diese Woche (Mo–So)</h2>
+        <div class="chart" id="weekChart"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Verteilung nach Kategorie (30 Tage)</h2>
+      <div id="catBreakdown"></div>
+    </div>
+  </section>
+
+  <!-- ERFASSEN -->
+  <section class="view" id="v-erfassen">
+    <div class="card timer-card">
+      <h2 style="justify-content:center"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Live-Timer</h2>
+      <div class="timer-display" id="timerDisp">00:00:00</div>
+      <div class="timer-sub" id="timerSub">Bereit zum Starten</div>
+      <input class="timer-input" id="timerTaet" maxlength="200" placeholder="Woran arbeitest du gerade? (Mandant / Tätigkeit)">
+      <div class="timer-btns">
+        <button class="tbtn start" id="timerToggle" onclick="toggleTimer()" title="Start/Stopp">
+          <svg id="timerIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="tbtn ghost" onclick="resetTimer()" title="Zurücksetzen">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.4 2.6L3 8"/><path d="M3 3v5h5" stroke="#9fb0d0" fill="none" stroke-width="2"/></svg></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Manuell erfassen</h2>
+      <div class="form-row">
+        <div class="field"><label>Datum</label><input type="date" id="datum"></div>
+        <div class="field"><label>Von</label><input type="time" id="von"></div>
+        <div class="field"><label>Bis</label><input type="time" id="bis"></div>
+        <div class="field full"><label>Tätigkeit</label><input type="text" id="taet" maxlength="200" placeholder="Bezeichnung / Mandant"></div>
+        <div class="field"><label>Kategorie</label>
+          <select id="kat"></select></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="btnZeit" onclick="addZeit()">Eintrag speichern</button>
+        <span class="msg" id="w1"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Letzte Einträge</h2>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Datum</th><th>Zeit</th><th>Dauer</th><th>Tätigkeit</th><th>Kategorie</th><th>Erfasst</th><th></th>
+      </tr></thead><tbody id="tbRecent"></tbody></table></div>
+      <div id="recentEmpty" class="empty">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <div>Noch keine Einträge erfasst.</div></div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view" id="v-journal">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal – alle Einträge</h2>
+      <div class="filterbar">
+        <div class="field"><label>Von Datum</label><input type="date" id="jVon" onchange="renderJournal()"></div>
+        <div class="field"><label>Bis Datum</label><input type="date" id="jBis" onchange="renderJournal()"></div>
+        <div class="field full"><label>Suche</label><input type="text" id="jSuche" maxlength="100" placeholder="Tätigkeit / Mandant…" oninput="renderJournal()"></div>
+        <div class="field"><button class="btn ghost" onclick="jReset()">Zurücksetzen</button></div>
+      </div>
+      <div class="grid c3" id="jStats" style="margin-bottom:18px"></div>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Datum</th><th>Zeit</th><th>Dauer</th><th>Tätigkeit</th><th>Kategorie</th><th>Erfasst</th><th></th>
+      </tr></thead><tbody id="tbJournal"></tbody></table></div>
+      <div id="journalEmpty" class="empty">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <div>Keine Einträge im gewählten Zeitraum.</div></div>
+    </div>
+  </section>
+
+  <!-- ABWESENHEIT -->
+  <section class="view" id="v-abwesenheit">
+    <div class="grid c3" id="aStats"></div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Abwesenheit erfassen</h2>
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr 2fr auto">
+        <div class="field"><label>Art</label><select id="aArt"><option value="u">Urlaub</option><option value="k">Krankheit</option></select></div>
+        <div class="field"><label>Von</label><input type="date" id="aVon"></div>
+        <div class="field"><label>Bis</label><input type="date" id="aBis"></div>
+        <div class="field full"><label>Notiz (optional)</label><input type="text" id="aNotiz" maxlength="200" placeholder="z. B. Erholungsurlaub, AU liegt vor…"></div>
+        <div class="field"><button class="btn" id="btnAbw" onclick="addAbw()">Speichern</button></div>
+      </div>
+      <span class="msg" id="w2"></span>
+    </div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Übersicht</h2>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Art</th><th>Zeitraum</th><th>Tage</th><th>Notiz</th><th></th>
+      </tr></thead><tbody id="tbAbw"></tbody></table></div>
+      <div id="abwEmpty" class="empty">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+        <div>Noch keine Abwesenheiten erfasst.</div></div>
+    </div>
+  </section>
+
+  <!-- SYNC -->
+  <section class="view" id="v-sync">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>Export &amp; Auswertung</h2>
+      <div class="info">
+        <b>Zentrale Sammlung in Microsoft 365:</b><br>
+        1. Monatlich <b>Excel exportieren</b> und in den gemeinsamen SharePoint-/Teams-Ordner laden (z. B. „Zeiterfassung/2026/06").<br>
+        2. Leitung führt zusammen: Excel → Daten → Abrufen &amp; Transformieren → Aus Ordner.<br>
+        3. <b>Wöchentlich</b> die JSON-Sicherung exportieren – schützt vor Datenverlust.
+      </div>
+      <div class="toolbar">
+        <button class="btn green" onclick="exportXLSX()">Excel-Export (.xlsx)</button>
+        <button class="btn ghost" onclick="exportCSV()">CSV (nur Zeiten)</button>
+        <button class="btn ghost" onclick="window.print()">Drucken / PDF</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24"><path d="M12 2v8M12 2L9 5M12 2l3 3"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Datensicherung</h2>
+      <div class="info" id="backupStatus"></div>
+      <div class="toolbar">
+        <button class="btn" onclick="exportJSON()">Sicherung exportieren (JSON)</button>
+        <label class="btn ghost" style="cursor:pointer">Sicherung importieren
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importJSON(event)"></label>
+        <button class="btn danger" onclick="wipe()">Alle Daten löschen</button>
+      </div>
+      <span class="msg" id="w3"></span>
+    </div>
+  </section>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
